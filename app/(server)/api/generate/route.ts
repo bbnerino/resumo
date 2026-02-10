@@ -3,8 +3,8 @@ import { AuthService } from "@/app/(server)/services/auth.service";
 import { AIService } from "@/app/(server)/services/ai.service";
 import { ExperienceService } from "@/app/(server)/services/experience.service";
 import { ResumeService } from "@/app/(server)/services/resume.service";
-import { generateText } from "@/lib/openai/client";
-import { SYSTEM_PROMPT } from "@/lib/openai/prompts";
+import { generateText } from "@/app/(server)/openai/client";
+import { SYSTEM_PROMPT } from "@/app/(server)/openai/prompts";
 import type { ResumeContent } from "@/types";
 
 /**
@@ -62,16 +62,16 @@ ${prompt}
 # 사용자의 프로젝트 경험
 
 ${relevantExperiences
-  .map(
-    (exp: any, idx: number) => `
+          .map(
+            (exp: any, idx: number) => `
 ## 경험 ${idx + 1}: ${exp.title}
 **관련도:** ${(exp.relevance_score * 100).toFixed(1)}%
 
 **내용:**
 ${exp.content}
 `
-  )
-  .join("\n---\n")}
+          )
+          .join("\n---\n")}
 
 ---
 

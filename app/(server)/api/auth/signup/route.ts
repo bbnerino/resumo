@@ -1,10 +1,10 @@
-import { createClient } from "@/lib/supabase/server";
+import { createClient } from "@/app/(server)/supabase/server";
 import { NextRequest, NextResponse } from "next/server";
 
 export async function POST(request: NextRequest) {
   try {
     const { email, password } = await request.json();
-    console.log("🔐 로그인 시도:", email);
+    console.log("🔐 회원가입 시도:", email);
 
     if (!email || !password) {
       return NextResponse.json(
@@ -15,12 +15,18 @@ export async function POST(request: NextRequest) {
 
     const supabase = await createClient();
 
-    const { data, error } = await supabase.auth.signInWithPassword({
+    const { data, error } = await supabase.auth.signUp({
       email,
       password,
+      options: {
+        emailRedirectTo: `${request.headers.get('origin')}/auth/callback`,
+        data: {
+          email_confirm: true, // 개발 환경용
+        }
+      }
     });
 
-    console.log("✅ 로그인 응답:", {
+    console.log("✅ Supabase 응답:", {
       user: data.user?.id,
       session: !!data.session,
       error: error?.message
@@ -28,19 +34,20 @@ export async function POST(request: NextRequest) {
 
     if (error) {
       return NextResponse.json(
-        { success: false, error: "이메일 또는 비밀번호가 올바르지 않습니다" },
-        { status: 401 }
+        { success: false, error: error.message },
+        { status: 400 }
       );
     }
 
+    // 이메일 확인이 필요한 경우 data.user가 null일 수 있음
     if (!data.user) {
-      return NextResponse.json(
-        { success: false, error: "로그인에 실패했습니다" },
-        { status: 401 }
-      );
+      return NextResponse.json({
+        success: true,
+        data: null,
+        message: "회원가입이 완료되었습니다. 이메일을 확인해주세요.",
+      });
     }
 
-    // 세션 쿠키는 Supabase SSR 클라이언트가 자동으로 설정합니다
     return NextResponse.json({
       success: true,
       data: {
@@ -50,7 +57,7 @@ export async function POST(request: NextRequest) {
           created_at: data.user.created_at,
         },
       },
-      message: "로그인되었습니다",
+      message: "회원가입이 완료되었습니다. 이메일을 확인해주세요.",
     });
   } catch (error: any) {
     return NextResponse.json(

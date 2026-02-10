@@ -1,4 +1,4 @@
-import { createClient } from "@/lib/supabase/server";
+import { createClient } from "@/app/(server)/supabase/server";
 import type { Experience } from "@/types";
 
 export class ExperienceRepository {

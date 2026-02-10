@@ -1,4 +1,4 @@
-import { createClient } from "@/lib/supabase/server";
+import { createClient } from "@/app/(server)/supabase/server";
 import { UserRepository } from "../repositories/user.repository";
 
 export class AuthService {
