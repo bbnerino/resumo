@@ -3,8 +3,8 @@ import { AuthService } from "@/app/(server)/services/auth.service";
 import { AIService } from "@/app/(server)/services/ai.service";
 import { ExperienceService } from "@/app/(server)/services/experience.service";
 import { ResumeService } from "@/app/(server)/services/resume.service";
-import { generateText } from "@/app/(server)/openai/client";
-import { SYSTEM_PROMPT } from "@/app/(server)/openai/prompts";
+import { generateText } from "@/lib/openai/client";
+import { SYSTEM_PROMPT, getRAGResumePrompt } from "@/lib/openai/prompts";
 import type { ResumeContent } from "@/types";
 
 /**
@@ -56,67 +56,7 @@ export async function POST(request: NextRequest) {
       }
 
       // 2. RAG 기반 프롬프트 생성
-      const ragPrompt = `# 사용자 요청
-${prompt}
-
-# 사용자의 프로젝트 경험
-
-${relevantExperiences
-          .map(
-            (exp: any, idx: number) => `
-## 경험 ${idx + 1}: ${exp.title}
-**관련도:** ${(exp.relevance_score * 100).toFixed(1)}%
-
-**내용:**
-${exp.content}
-`
-          )
-          .join("\n---\n")}
-
----
-
-# 작성 요청
-
-위 경험들을 바탕으로 전문적인 이력서를 작성해주세요.
-
-**JSON 응답 형식:**
-{
-  "personal": {
-    "name": "이름",
-    "email": "이메일",
-    "phone": "전화번호",
-    "location": "위치"
-  },
-  "summary": "경력 요약 (3-5문장, 경험 기반)",
-  "experience": [
-    {
-      "id": "uuid",
-      "company": "회사명",
-      "position": "직책",
-      "startDate": "YYYY-MM",
-      "endDate": "YYYY-MM",
-      "current": false,
-      "description": "역할 설명",
-      "achievements": ["성과1", "성과2", "성과3"]
-    }
-  ],
-  "skills": ["스킬1", "스킬2", "스킬3"],
-  "projects": [
-    {
-      "id": "uuid",
-      "name": "프로젝트명",
-      "description": "프로젝트 설명",
-      "technologies": ["기술1", "기술2"],
-      "startDate": "YYYY-MM",
-      "endDate": "YYYY-MM"
-    }
-  ]
-}
-
-**중요:**
-- 업로드된 경험을 기반으로 구체적으로 작성
-- 성과는 정량적으로 표현
-- 경험에 없는 내용은 추가하지 말 것`;
+      const ragPrompt = getRAGResumePrompt(prompt, relevantExperiences);
 
       // 3. GPT로 생성
       console.log(`🤖 GPT-4o API 호출 중 (RAG)...`);

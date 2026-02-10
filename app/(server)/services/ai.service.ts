@@ -1,8 +1,8 @@
-import { generateText } from "@/app/(server)/openai/client";
+import { generateText } from "@/lib/openai/client";
 import {
   getResumeGenerationPrompt,
   SYSTEM_PROMPT,
-} from "@/app/(server)/openai/prompts";
+} from "@/lib/openai/prompts";
 import { GenerationRepository } from "../repositories/generation.repository";
 import { ResumeRepository } from "../repositories/resume.repository";
 import type { ResumeContent } from "@/types";

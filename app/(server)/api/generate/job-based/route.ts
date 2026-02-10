@@ -2,11 +2,11 @@ import { NextRequest, NextResponse } from "next/server";
 import { AuthService } from "@/app/(server)/services/auth.service";
 import { ExperienceService } from "@/app/(server)/services/experience.service";
 import { ResumeService } from "@/app/(server)/services/resume.service";
-import { generateText } from "@/app/(server)/openai/client";
+import { generateText } from "@/lib/openai/client";
 import {
   getJobBasedResumePrompt,
   JOB_BASED_SYSTEM_PROMPT,
-} from "@/app/(server)/openai/prompts";
+} from "@/lib/openai/prompts";
 import type { JobPosting, ResumeContent } from "@/types";
 
 /**

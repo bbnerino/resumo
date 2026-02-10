@@ -121,6 +121,77 @@ export function getResumeGenerationPrompt(
 }
 
 // ==================================================
+// RAG 기반 이력서 생성 프롬프트
+// ==================================================
+
+export function getRAGResumePrompt(
+  userPrompt: string,
+  relevantExperiences: any[]
+): string {
+  return `# 사용자 요청
+${userPrompt}
+
+# 사용자의 프로젝트 경험
+
+${relevantExperiences
+    .map(
+      (exp: any, idx: number) => `
+## 경험 ${idx + 1}: ${exp.title}
+**관련도:** ${(exp.relevance_score * 100).toFixed(1)}%
+
+**내용:**
+${exp.content}
+`
+    )
+    .join("\n---\n")}
+
+---
+
+# 작성 요청
+
+위 경험들을 바탕으로 전문적인 이력서를 작성해주세요.
+
+**JSON 응답 형식:**
+{
+  "personal": {
+    "name": "이름",
+    "email": "이메일",
+    "phone": "전화번호",
+    "location": "위치"
+  },
+  "summary": "경력 요약 (3-5문장, 경험 기반)",
+  "experience": [
+    {
+      "id": "uuid",
+      "company": "회사명",
+      "position": "직책",
+      "startDate": "YYYY-MM",
+      "endDate": "YYYY-MM",
+      "current": false,
+      "description": "역할 설명",
+      "achievements": ["성과1", "성과2", "성과3"]
+    }
+  ],
+  "skills": ["스킬1", "스킬2", "스킬3"],
+  "projects": [
+    {
+      "id": "uuid",
+      "name": "프로젝트명",
+      "description": "프로젝트 설명",
+      "technologies": ["기술1", "기술2"],
+      "startDate": "YYYY-MM",
+      "endDate": "YYYY-MM"
+    }
+  ]
+}
+
+**중요:**
+- 업로드된 경험을 기반으로 구체적으로 작성
+- 성과는 정량적으로 표현
+- 경험에 없는 내용은 추가하지 말 것`;
+}
+
+// ==================================================
 // 공고 기반 이력서 생성 프롬프트
 // ==================================================
 

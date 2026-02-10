@@ -1,8 +1,15 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { FileText, Sparkles, Zap } from "lucide-react";
+import { AuthService } from "@/app/(server)/services/auth.service";
 
-export default function Home() {
+export default async function Home() {
+  // 이미 로그인된 사용자는 대시보드로 리다이렉트
+  const user = await AuthService.getCurrentUser();
+  if (user) {
+    redirect("/resumes");
+  }
   return (
     <main className="min-h-screen bg-gradient-to-b from-orange-50 to-white">
       <div className="container mx-auto px-4 py-16">
